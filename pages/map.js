@@ -10,6 +10,7 @@ const unsure = byId("map-unsure");
 const satellite = byId("map-satellite");
 const imageryYear = byId("map-imagery-year");
 const timeLapse = byId("map-time-lapse");
+const playbackSpeed = byId("map-playback-speed");
 const compare = byId("map-compare");
 const compareYear = byId("map-compare-year");
 const compareView = byId("map-compare-view");
@@ -426,13 +427,19 @@ async function start() {
       else stopTimeLapse(true);
     };
     const loaded = () => {
-      clearTimeout(timer);
       map.off("idle", loaded);
-      timer = setTimeout(advance, frameHoldMs);
+      const loadedAt = performance.now();
+      playbackSpeed.onchange = () => {
+        clearTimeout(timer);
+        const hold = frameHoldMs / Number(playbackSpeed.value);
+        timer = setTimeout(advance, Math.max(0, hold - (performance.now() - loadedAt)));
+      };
+      playbackSpeed.onchange();
     };
     let timer = setTimeout(advance, frameTimeoutMs);
     cancelFrame = () => {
       clearTimeout(timer);
+      playbackSpeed.onchange = null;
       map.off("idle", loaded);
     };
     map.on("idle", loaded);
@@ -462,7 +469,7 @@ async function start() {
     updateSwipePosition();
   };
   satellite.onchange = () => {
-    imageryYear.disabled = compare.disabled = timeLapse.disabled = !satellite.checked;
+    imageryYear.disabled = compare.disabled = timeLapse.disabled = playbackSpeed.disabled = !satellite.checked;
     if (!satellite.checked) stopTimeLapse(true);
     if (!satellite.checked && compare.checked) {
       compare.checked = false;
@@ -471,7 +478,7 @@ async function start() {
     updatePrimaryYear();
   };
   updatePrimaryYear();
-  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite, imageryYear, compare, timeLapse]) input.disabled = false;
+  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite, imageryYear, compare, timeLapse, playbackSpeed]) input.disabled = false;
   filters();
   wireSelection(map);
   await showRegion();
