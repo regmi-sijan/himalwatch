@@ -9,6 +9,7 @@ const kindSelect = byId("map-kind");
 const unsure = byId("map-unsure");
 const satellite = byId("map-satellite");
 const imageryYear = byId("map-imagery-year");
+const timeLapse = byId("map-time-lapse");
 const compare = byId("map-compare");
 const compareYear = byId("map-compare-year");
 const compareView = byId("map-compare-view");
@@ -314,7 +315,9 @@ async function start() {
   }
   function updatePrimaryYear() {
     updateBasemap(map, imageryYear.value);
-    if (satellite.checked) labelYear(map, byId("map-primary-badge"), imageryYear, "Primary Himal Watch map");
+    const badge = byId("map-primary-badge");
+    badge.hidden = !satellite.checked;
+    if (satellite.checked) labelYear(map, badge, imageryYear, "Primary Himal Watch map");
     else map.getContainer().setAttribute("aria-label", "Primary Himal Watch map");
   }
 
@@ -340,7 +343,6 @@ async function start() {
     const enabled = satellite.checked && compare.checked;
     compareView.hidden = !enabled;
     byId("map-compare-control").hidden = !enabled;
-    byId("map-primary-badge").hidden = !enabled;
     byId("map-primary-label").textContent = enabled ? "First imagery year" : "Imagery year";
     updateComparisonLayout(enabled);
     if (!enabled) {
@@ -404,12 +406,64 @@ async function start() {
     labelYear(comparisonMap, byId("map-compare-badge"), compareYear, "Comparison Himal Watch map");
     updateSwipePosition();
   };
+  const frameHoldMs = 1200;
+  const frameTimeoutMs = 8000;
+  let frame = 0;
+  let cancelFrame;
+
+  function stopTimeLapse(reset = false) {
+    cancelFrame?.();
+    cancelFrame = undefined;
+    if (reset) frame = 0;
+    timeLapse.textContent = "Play time-lapse";
+  }
+
+  function playFrame() {
+    const advance = () => {
+      cancelFrame();
+      frame += 1;
+      if (frame < imageryYear.options.length) playFrame();
+      else stopTimeLapse(true);
+    };
+    const loaded = () => {
+      clearTimeout(timer);
+      map.off("idle", loaded);
+      timer = setTimeout(advance, frameHoldMs);
+    };
+    let timer = setTimeout(advance, frameTimeoutMs);
+    cancelFrame = () => {
+      clearTimeout(timer);
+      map.off("idle", loaded);
+    };
+    map.on("idle", loaded);
+
+    if (imageryYear.selectedIndex !== frame) {
+      imageryYear.selectedIndex = frame;
+      updatePrimaryYear();
+      updateSwipePosition();
+    }
+    map.triggerRepaint();
+  }
+
+  timeLapse.onclick = () => {
+    if (cancelFrame) stopTimeLapse();
+    else {
+      timeLapse.textContent = "Pause time-lapse";
+      playFrame();
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && cancelFrame) stopTimeLapse();
+  });
+
   imageryYear.onchange = () => {
+    stopTimeLapse(true);
     updatePrimaryYear();
     updateSwipePosition();
   };
   satellite.onchange = () => {
-    imageryYear.disabled = compare.disabled = !satellite.checked;
+    imageryYear.disabled = compare.disabled = timeLapse.disabled = !satellite.checked;
+    if (!satellite.checked) stopTimeLapse(true);
     if (!satellite.checked && compare.checked) {
       compare.checked = false;
       toggleComparison();
@@ -417,7 +471,7 @@ async function start() {
     updatePrimaryYear();
   };
   updatePrimaryYear();
-  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite, imageryYear, compare]) input.disabled = false;
+  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite, imageryYear, compare, timeLapse]) input.disabled = false;
   filters();
   wireSelection(map);
   await showRegion();
