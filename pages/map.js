@@ -12,6 +12,9 @@ const imageryYear = byId("map-imagery-year");
 const compare = byId("map-compare");
 const compareYear = byId("map-compare-year");
 const compareView = byId("map-compare-view");
+const comparisonMode = byId("map-compare-mode");
+const swipePosition = byId("map-swipe-position");
+const mapLayout = compareView.closest(".map-layout");
 const bounds = {
   all: [[80.0, 26.3], [88.4, 30.8]],
   langtang: [[84.5, 27.7], [86.4, 29.6]],
@@ -315,13 +318,31 @@ async function start() {
     else map.getContainer().setAttribute("aria-label", "Primary Himal Watch map");
   }
 
+  function updateSwipePosition() {
+    const position = Number(swipePosition.value);
+    const first = imageryYear.selectedOptions[0].textContent;
+    const second = compareYear.selectedOptions[0].textContent;
+    mapLayout.style.setProperty("--swipe-position", `${position}%`);
+    swipePosition.setAttribute("aria-valuetext", `${position}% of ${first}, ${100 - position}% of ${second}`);
+  }
+
+  function updateComparisonLayout(enabled) {
+    const swiping = enabled && comparisonMode.value === "swipe";
+    mapLayout.classList.toggle("comparing", enabled);
+    mapLayout.classList.toggle("swiping", swiping);
+    byId("map-compare-mode-control").hidden = !enabled;
+    byId("map-swipe").hidden = !swiping;
+    compareView.inert = swiping;
+    updateSwipePosition();
+  }
+
   function toggleComparison() {
     const enabled = satellite.checked && compare.checked;
     compareView.hidden = !enabled;
     byId("map-compare-control").hidden = !enabled;
     byId("map-primary-badge").hidden = !enabled;
     byId("map-primary-label").textContent = enabled ? "First imagery year" : "Imagery year";
-    compareView.closest(".map-layout").classList.toggle("comparing", enabled);
+    updateComparisonLayout(enabled);
     if (!enabled) {
       comparisonReady = false;
       comparisonMap?.remove();
@@ -354,11 +375,24 @@ async function start() {
   compareYear.value = "2020";
   map.on("move", (event) => syncCamera(map, comparisonMap, event));
   compare.onchange = toggleComparison;
+  comparisonMode.onchange = () => {
+    updateComparisonLayout(compare.checked);
+    map.resize();
+    if (comparisonMap) {
+      comparisonMap.resize({ linkedCamera: true });
+      comparisonMap.jumpTo(camera(map), { linkedCamera: true });
+    }
+  };
+  swipePosition.oninput = updateSwipePosition;
   compareYear.onchange = () => {
     updateBasemap(comparisonMap, compareYear.value);
     labelYear(comparisonMap, byId("map-compare-badge"), compareYear, "Comparison Himal Watch map");
+    updateSwipePosition();
   };
-  imageryYear.onchange = updatePrimaryYear;
+  imageryYear.onchange = () => {
+    updatePrimaryYear();
+    updateSwipePosition();
+  };
   satellite.onchange = () => {
     imageryYear.disabled = compare.disabled = !satellite.checked;
     if (!satellite.checked && compare.checked) {

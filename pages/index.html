@@ -66,6 +66,12 @@
         <label id="map-compare-control" hidden>Second imagery year
           <select id="map-compare-year" disabled></select>
         </label>
+        <label id="map-compare-mode-control" hidden>Comparison view
+          <select id="map-compare-mode">
+            <option value="side-by-side">Side by side</option>
+            <option value="swipe">Swipe</option>
+          </select>
+        </label>
         <label class="map-toggle"><input id="map-unsure" type="checkbox" disabled> Show unsure detections</label>
       </div>
       <p class="map-key"><span class="lake-key">Lake</span><span class="ice-key">Glacier or ice</span><span class="history-key">Monitoring record</span></p>
@@ -78,13 +84,17 @@
           <div id="results-compare-map" class="map-surface" role="region" aria-label="Comparison Himal Watch map"></div>
           <span class="map-year" id="map-compare-badge" aria-hidden="true"></span>
         </div>
+        <div class="map-swipe" id="map-swipe" hidden>
+          <div class="map-swipe-divider" aria-hidden="true"><span>‹ ›</span></div>
+          <input id="map-swipe-position" type="range" min="0" max="100" value="50" aria-label="Imagery comparison divider">
+        </div>
         <div id="map-detail" class="map-detail" aria-live="polite">
           <h3>Measurements</h3>
           <p>Select a feature on the map or choose a monitoring site.</p>
         </div>
       </div>
       <p id="map-status" role="status">Loading the interactive map…</p>
-      <p class="map-caption">Turn on <strong>Compare years</strong> to see two imagery years with linked panning and zooming. <a href="https://cloudless.eox.at/license-non-commercial">EOX Sentinel-2 mosaics</a> combine multiple satellite passes. The outlines and measurements stay tied to their original published results.</p>
+      <p class="map-caption">Turn on <strong>Compare years</strong> for two linked views, or choose <strong>Swipe</strong> and drag the divider across the map. <a href="https://cloudless.eox.at/license-non-commercial">EOX Sentinel-2 mosaics</a> combine multiple satellite passes. The outlines and measurements stay tied to their original published results.</p>
     </section>
 
     <section id="regions" aria-labelledby="regions-title">
