@@ -1,0 +1,128 @@
+{
+ "note": "Learned by the theorist from 937 finds in real Sentinel-2 pictures (2019 to 2026) of the Everest and Langtang regions and the Tibet side north of them, judged by eye on 27 December 2026, in five rounds.",
+ "accept": 0.6,
+ "examples": 937,
+ "lakes": 508,
+ "bias": 0.68874,
+ "terms": [
+  {
+   "name": "blue against green",
+   "formula": "log(blue/green)",
+   "mean": -0.140995,
+   "scale": 0.202865,
+   "weight": -1.89259
+  },
+  {
+   "name": "red against green",
+   "formula": "log(red/green)",
+   "mean": -0.203626,
+   "scale": 0.213877,
+   "weight": -2.11009
+  },
+  {
+   "name": "infrared against green",
+   "formula": "log(nir/green)",
+   "mean": -0.662311,
+   "scale": 0.41164,
+   "weight": -2.15346
+  },
+  {
+   "name": "days it looked like water",
+   "formula": "min(days_wet, 10)",
+   "mean": 5.188367,
+   "scale": 3.360262,
+   "weight": 0.62402
+  },
+  {
+   "name": "days under ice or snow",
+   "formula": "min(white/days_seen, 1)",
+   "mean": 0.421677,
+   "scale": 0.300291,
+   "weight": -0.58638
+  },
+  {
+   "name": "wide or thin",
+   "formula": "width",
+   "mean": 0.804258,
+   "scale": 0.155959,
+   "weight": 0.68667
+  },
+  {
+   "name": "size",
+   "formula": "log(km2*10000)/2.302585",
+   "mean": 1.685862,
+   "scale": 0.740847,
+   "weight": 1.32515
+  },
+  {
+   "name": "very high ground",
+   "formula": "max(elevation-5500, 0)/500",
+   "mean": 0.118963,
+   "scale": 0.362271,
+   "weight": -0.93325
+  },
+  {
+   "name": "black like a moorland lake",
+   "formula": "(green < 0.07)*(nir < 0.04)",
+   "mean": 0.145144,
+   "scale": 0.352246,
+   "weight": 0.88567
+  },
+  {
+   "name": "wall-and-shade",
+   "formula": "max(wall, 0)*shade",
+   "why": "A steep wall to the south, and often in shade: probably shade.",
+   "source": "geometry of the sun",
+   "mean": 0.884954,
+   "scale": 3.797894,
+   "weight": -1.54145
+  },
+  {
+   "name": "width/(1 + abs(wall))",
+   "formula": "width/(1 + abs(wall))",
+   "why": "Found by trial, without a theory behind it.",
+   "source": "found by trial",
+   "mean": 0.103727,
+   "scale": 0.140442,
+   "weight": 0.5337
+  },
+  {
+   "name": "wall-and-seldom-wet",
+   "formula": "max(wall, 0)*shade/(1 + days_wet)",
+   "why": "A high wall to the south matters less, the more often water was seen there.",
+   "source": "own idea, after a lake below a high wall was wrongly doubted",
+   "mean": 0.312187,
+   "scale": 1.50599,
+   "weight": -1.47168
+  },
+  {
+   "name": "brown-marsh-on-gentle-ground",
+   "formula": "log(blue/green)*(to_ice >= 6)*(plain < 13)",
+   "why": "Brown water far from ice is marsh on gentle ground. Between steep slopes it is a tarn.",
+   "source": "own observation, after black tarns near Gosaikunda were lost",
+   "mean": -0.024701,
+   "scale": 0.115142,
+   "weight": 2.971
+  },
+  {
+   "name": "small-on-a-plain",
+   "formula": "log(km2*10000)*(plain < 3)",
+   "why": "On a plain, small pools belong to a river or a marsh; large ones are lakes.",
+   "source": "own observation, on the plateau of Tibet",
+   "mean": 0.125349,
+   "scale": 0.773114,
+   "weight": -1.47632
+  }
+ ],
+ "blind": {
+  "examples": 937,
+  "lakes": 508,
+  "auc": 0.9861,
+  "mistakes": 0.1504,
+  "accepted": 488,
+  "right": 471,
+  "found": 0.927,
+  "true": 0.965,
+  "lost": 4
+ }
+}

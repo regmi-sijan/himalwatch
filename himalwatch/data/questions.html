@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Is this a lake?</title>
+<meta name="claude:search" content="A question page with satellite pictures of high mountain places in Nepal. For each place it shows the same spot on up to four days, and the person answers lake, not a lake or can't tell. The answers teach a glacier and lake mapping program. Dark page, one large row of pictures, three big buttons.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#14202b;--deep:#0c151d;--ink:#eef4f7;--soft:#a9bcc8;--water:#35c3d6;--rock:#d9a066;--line:#2b3f4e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--water)}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:22px 20px 10px;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,42px);line-height:1.05;margin:0;font-weight:650}
+#count{color:var(--soft);font-variant-numeric:tabular-nums}
+#bar{height:6px;background:var(--line)}#bar i{display:block;height:100%;width:0;background:var(--water);transition:width .2s}
+main{max-width:1240px;margin:0 auto;padding:20px}
+</style>
+<header><h1>Is this a lake?</h1><div id="count" aria-live="polite">Loading the pictures</div></header>
+<div id="bar"><i></i></div>
+<main>
+<style>
+#row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+#row li{display:grid;gap:6px;font-size:14px;line-height:1.35;color:var(--soft);align-content:start}
+#row .p{aspect-ratio:1;background-color:var(--deep);background-repeat:no-repeat;border-radius:4px}
+#row li.mark .p{box-shadow:0 0 0 3px var(--rock)}
+#facts{margin:14px 0 0;color:var(--soft)}
+.say{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 8px}
+.say button{min-height:64px;border:0;border-radius:6px;font-size:20px;font-weight:650;color:#08222a}
+.say [data-a="lake"]{background:var(--water)}.say [data-a="not a lake"]{background:var(--rock);color:#2a1702}.say [data-a="cannot tell"]{background:#c9d6dd}
+.say button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:-4px}
+.nav{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.nav button{min-height:44px;padding:0 16px;background:none;border:1px solid var(--line);border-radius:6px}
+#state{color:var(--soft)}
+@media(max-width:760px){#row{grid-template-columns:repeat(2,minmax(0,1fr))}.say{position:sticky;bottom:0;margin:12px -20px 8px;padding:10px 20px;gap:8px;background:var(--bg);border-top:1px solid var(--line)}.say button{font-size:17px;min-height:56px}}
+</style>
+<ol id="row"></ol>
+<p id="facts"></p>
+<div class="say"><button data-a="lake">Lake</button><button data-a="not a lake">Not a lake</button><button data-a="cannot tell">Can't tell</button></div>
+<div class="nav"><button id="back">Previous</button><button id="next">Next</button><button id="save" hidden>Save my answers to a file</button><span id="state" role="status"></span></div>
+<style>
+.tips{border-top:1px solid var(--line);margin-top:26px;padding-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 34px;color:var(--soft)}
+.tips b{color:var(--ink);display:block}.tips p{margin:0}
+@media(max-width:760px){.tips{grid-template-columns:1fr;gap:14px}}
+</style>
+<section class="tips" aria-label="How to tell">
+<p><b>A lake keeps its shape</b>It has the same outline on several days, in one even colour: black, green or milky blue. In winter it can turn white.</p>
+<p><b>Shade moves</b>It is dark blue in autumn and gone in the summer picture, when the sun stands high.</p>
+<p><b>Not sure? Say so</b>"Can't tell" is a good answer. A wrong answer teaches the program something wrong.</p>
+</section>
+</main>
+<script>
+{
+const D=/*DATA*/null,$=s=>document.querySelector(s),KEY="himalwatch:"+D.title;
+let at=0,ans={},db=null;
+const file=location.protocol==="file:";
+const say=t=>$("#state").textContent=t;
+const near=()=>{const i=D.finds.findIndex(f=>!ans[f.id]);return i<0?D.finds.length-1:i};
+function draw(){
+  const f=D.finds[at],done=D.finds.filter(f=>ans[f.id]).length;
+  $("#count").textContent=`Place ${at+1} of ${D.finds.length}, ${done} answered`;
+  $("#bar i").style.width=100*done/D.finds.length+"%";
+  $("#row").replaceChildren(...f.notes.map((t,i)=>{
+    const li=document.createElement("li"),p=document.createElement("div"),c=document.createElement("span");
+    p.className="p";p.setAttribute("role","img");p.setAttribute("aria-label",t);
+    p.style.backgroundImage=`url("${f.pic}")`;p.style.backgroundSize=f.n*100+"% 100%";p.style.backgroundPosition=(f.n>1?100*i/(f.n-1):0)+"% 0";
+    c.textContent=t;if(i===1)li.className="mark";li.append(p,c);return li}));
+  const side=Math.round(Math.sqrt(f.km2*1e6)/5)*5,a=document.createElement("a");
+  a.href=`https://www.google.com/maps/@?api=1&map_action=map&center=${f.lat}%2C${f.lon}&zoom=17&basemap=satellite`;a.target="_blank";a.rel="noopener";a.textContent="Look at it in Google Maps";
+  $("#facts").replaceChildren(`${f.z.toLocaleString("en")} m above the sea, about ${side} by ${side} m. North is up. `,a);
+  document.querySelectorAll(".say button").forEach(b=>b.setAttribute("aria-pressed",ans[f.id]===b.dataset.a));
+  $("#back").disabled=at===0;$("#next").disabled=at===D.finds.length-1;
+  const n=D.finds[at+1];if(n)new Image().src=n.pic;
+}
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch{}};
+async function answer(a){
+  const f=D.finds[at];ans[f.id]=a;local();
+  if(at<D.finds.length-1)at++;
+  draw();
+  if(db){say("Saving");try{await db.doc("answers/"+f.id).set({lon:f.lon,lat:f.lat,answer:a,at:new Date().toISOString()});say("Saved")}catch{say("Not saved online. Your answers are kept in this browser.")}}
+  else if(file)say("Kept in this browser. Save them to a file when you stop.");
+  if(D.finds.every(f=>ans[f.id]))say("All done. Thank you.");
+}
+document.querySelectorAll(".say button").forEach(b=>b.addEventListener("click",()=>answer(b.dataset.a)));
+$("#back").addEventListener("click",()=>{at--;draw()});
+$("#next").addEventListener("click",()=>{at++;draw()});
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==="l")answer("lake");else if(k==="n")answer("not a lake");else if(k==="c")answer("cannot tell");
+  else if(k==="arrowleft"&&at>0){at--;draw()}else if(k==="arrowright"&&at<D.finds.length-1){at++;draw()}});
+if(file){$("#save").hidden=false;$("#save").addEventListener("click",()=>{
+  const out=D.finds.filter(f=>ans[f.id]).map(f=>({lon:f.lon,lat:f.lat,answer:ans[f.id]})),l=document.createElement("a");
+  l.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));l.download="answers.json";l.click();say("Now run: himalwatch answers answers.json")})}
+try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{}
+at=near();draw();
+(async()=>{
+  if(!window.claude?.use)return;
+  db=await window.claude.use("db");
+  if(!db){say("Your answers are kept in this browser only.");return}
+  try{const s=await db.collection("answers").get();let got=0;s.docs.forEach(d=>{const v=d.data();if(D.finds.some(f=>f.id===d.id)&&!ans[d.id]){ans[d.id]=v.answer;got++}});if(got){at=near();draw()}say("Your answers are saved as you go. Keys: L, N, C.")}
+  catch{say("Could not load earlier answers. New ones are still saved.")}
+})();
+}
+</script></body></html>

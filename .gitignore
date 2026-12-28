@@ -1,0 +1,34 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Keys and private settings
+.env
+.env.*
+
+# Pictures and databases of your own runs. They normally go to ~/HimalWatch.
+# Do not write "HimalWatch*/" here: a Mac does not tell capitals from small letters, so it would hide the program itself.
+/images/
+/analysis/
+/sweep/
+/dem/
+/report/
+/models/
+/config.yaml
+*.db
+*.db-shm
+*.db-wal
+*.tif
+*.npz
+
+# Mac and editors
+.DS_Store
+.vscode/
+.idea/

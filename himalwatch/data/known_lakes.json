@@ -1,0 +1,13 @@
+{
+ "note": "Well-studied lakes used to test the scanner and the area measurements on real imagery. Published areas come from different sensors and seasons, so expect agreement within roughly 10 percent, not to the third decimal.",
+ "lakes": [
+  {"name": "Imja Tsho", "lat": 27.898, "lon": 86.928,
+   "published": [{"year": 2017, "km2": 1.33, "source": "Haritashya et al. 2018, Remote Sensing 10, 798"}]},
+  {"name": "Lower Barun", "lat": 27.797, "lon": 87.095, "coordinates": "approximate",
+   "published": [{"year": 2017, "km2": 1.79, "source": "Haritashya et al. 2018, Remote Sensing 10, 798"},
+                 {"year": 2024, "km2": 2.76, "sigma": 0.13, "source": "EGUsphere preprint egusphere-2026-2402 (Landsat, not yet peer reviewed)"}]},
+  {"name": "Thulagi (Dona)", "lat": 28.488, "lon": 84.485, "coordinates": "approximate",
+   "published": [{"year": 2017, "km2": 0.89, "source": "Haritashya et al. 2018, Remote Sensing 10, 798"}]},
+  {"name": "Tsho Rolpa", "lat": 27.864, "lon": 86.472, "published": []}
+ ]
+}

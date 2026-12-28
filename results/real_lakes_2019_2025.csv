@@ -1,0 +1,22 @@
+lake,year,season,area_km2,shore_error_km2,ice_front_retreat_since_2019_m,use,published_GLO_km2
+Imja,2019,Sep-Nov median,1.444,0.022,0,ok,1.55545
+Imja,2020,Sep-Nov median,1.512,0.022,89,ok,1.62813
+Imja,2021,Sep-Nov median,1.584,0.022,186,ok,1.67556
+Imja,2022,Sep-Nov median,1.678,0.023,315,ok,1.76628
+Imja,2023,Sep-Nov median,1.679,0.023,,minimum: lake runs off the picture,1.76603
+Imja,2024,Sep-Nov median,1.754,0.024,,minimum: lake runs off the picture,1.85394
+Imja,2025,Sep-Nov median,1.335,0.023,,not used: snow and ice on the lake,
+Thulagi,2019,Sep-Nov median,0.933,0.016,0,ok,0.94905
+Thulagi,2020,Sep-Nov median,0.959,0.017,70,ok,0.97407
+Thulagi,2021,Sep-Nov median,0.938,0.016,40,ok,0.9744
+Thulagi,2022,Sep-Nov median,0.963,0.016,118,ok,0.99152
+Thulagi,2023,Sep-Nov median,0.992,0.018,235,ok,1.0148
+Thulagi,2024,Sep-Nov median,0.998,0.018,261,ok,1.02461
+Thulagi,2025,Sep-Nov median,1.008,0.018,313,ok,
+Tilicho,2019,Sep-Nov median,3.281,0.03,,ok,3.09095
+Tilicho,2020,Sep-Nov median,3.455,0.032,,ok,3.57208
+Tilicho,2021,Sep-Nov median,3.497,0.033,,ok,3.56917
+Tilicho,2022,Sep-Nov median,3.439,0.031,,ok,3.5902
+Tilicho,2023,Sep-Nov median,3.492,0.032,,ok,3.52952
+Tilicho,2024,Sep-Nov median,3.463,0.032,,ok,3.59826
+Tilicho,2025,Sep-Nov median,3.401,0.031,,ok,
