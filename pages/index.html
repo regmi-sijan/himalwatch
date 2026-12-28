@@ -49,7 +49,7 @@
           <select id="map-history" disabled><option value="">Choose a monitoring site</option></select>
         </label>
         <label class="map-toggle"><input id="map-satellite" type="checkbox" checked disabled> Satellite imagery</label>
-        <label>Imagery year
+        <label><span id="map-primary-label">Imagery year</span>
           <select id="map-imagery-year" disabled>
             <option value="2016">2016–17 mosaic</option>
             <option value="2018">2018</option>
@@ -62,18 +62,29 @@
             <option value="2025">2025</option>
           </select>
         </label>
+        <label class="map-toggle"><input id="map-compare" type="checkbox" disabled> Compare years</label>
+        <label id="map-compare-control" hidden>Second imagery year
+          <select id="map-compare-year" disabled></select>
+        </label>
         <label class="map-toggle"><input id="map-unsure" type="checkbox" disabled> Show unsure detections</label>
       </div>
       <p class="map-key"><span class="lake-key">Lake</span><span class="ice-key">Glacier or ice</span><span class="history-key">Monitoring record</span></p>
       <div class="map-layout">
-        <div id="results-map" role="region" aria-label="Map of Himal Watch detections"></div>
+        <div class="map-view">
+          <div id="results-map" class="map-surface" role="region" aria-label="Primary Himal Watch map"></div>
+          <span class="map-year" id="map-primary-badge" aria-hidden="true" hidden></span>
+        </div>
+        <div class="map-view" id="map-compare-view" hidden>
+          <div id="results-compare-map" class="map-surface" role="region" aria-label="Comparison Himal Watch map"></div>
+          <span class="map-year" id="map-compare-badge" aria-hidden="true"></span>
+        </div>
         <div id="map-detail" class="map-detail" aria-live="polite">
           <h3>Measurements</h3>
           <p>Select a feature on the map or choose a monitoring site.</p>
         </div>
       </div>
       <p id="map-status" role="status">Loading the interactive map…</p>
-      <p class="map-caption">Switch <strong>Imagery year</strong> to compare the same view. <a href="https://cloudless.eox.at/license-non-commercial">EOX Sentinel-2 mosaics</a> combine multiple satellite passes. The outlines and measurements stay tied to their original published results.</p>
+      <p class="map-caption">Turn on <strong>Compare years</strong> to see two imagery years with linked panning and zooming. <a href="https://cloudless.eox.at/license-non-commercial">EOX Sentinel-2 mosaics</a> combine multiple satellite passes. The outlines and measurements stay tied to their original published results.</p>
     </section>
 
     <section id="regions" aria-labelledby="regions-title">

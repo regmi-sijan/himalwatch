@@ -9,6 +9,9 @@ const kindSelect = byId("map-kind");
 const unsure = byId("map-unsure");
 const satellite = byId("map-satellite");
 const imageryYear = byId("map-imagery-year");
+const compare = byId("map-compare");
+const compareYear = byId("map-compare-year");
+const compareView = byId("map-compare-view");
 const bounds = {
   all: [[80.0, 26.3], [88.4, 30.8]],
   langtang: [[84.5, 27.7], [86.4, 29.6]],
@@ -20,7 +23,19 @@ const shape = (id, type, source, paint) => ({ id, type, source, paint });
 const resultLayers = ["time-series", "detections", "outlines-fill"];
 const format = new Intl.NumberFormat("en", { maximumFractionDigits: 5 });
 const files = new Map();
+const datasets = { outlines: empty, detections: empty, histories: empty, selection: empty };
 let map;
+let comparisonMap;
+let comparisonReady = false;
+
+function displayedMaps() {
+  return comparisonReady ? [map, comparisonMap] : [map];
+}
+
+function setData(name, data) {
+  datasets[name] = data;
+  for (const view of displayedMaps()) view.getSource(name)?.setData(data);
+}
 
 function element(tag, content) {
   const node = document.createElement(tag);
@@ -48,10 +63,10 @@ function style() {
     sources: {
       borders: { type: "geojson", data: new URL("./map-data/borders.geojson", import.meta.url).href,
         attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>' },
-      outlines: { type: "geojson", data: empty },
-      detections: { type: "geojson", data: empty },
-      histories: { type: "geojson", data: empty },
-      selection: { type: "geojson", data: empty },
+      outlines: { type: "geojson", data: datasets.outlines },
+      detections: { type: "geojson", data: datasets.detections },
+      histories: { type: "geojson", data: datasets.histories },
+      selection: { type: "geojson", data: datasets.selection },
     },
     layers: [
       { id: "background", type: "background", paint: { "background-color": "#e4e9e7" } },
@@ -154,7 +169,7 @@ function history(entry) {
 }
 
 function show(entry, choices) {
-  map.getSource("selection").setData(marker(entry));
+  setData("selection", marker(entry));
   detail.replaceChildren(element("h3", entry.title));
   detail.append(element("p", [entry.kind, entry.country, entry.status].filter(Boolean).join(" · ")));
   const measures = element("dl");
@@ -187,8 +202,12 @@ function filters() {
     : ["!=", ["get", "kind"], "lake"];
   const forHistory = kind ? byKind : null;
   const forDetection = ["all", ...(kind ? [byKind] : []), ...(unsure.checked ? [] : [["==", ["get", "status"], "accepted"]])];
-  for (const layer of ["detections", "outlines-fill", "outlines-casing", "outlines-line"]) map.setFilter(layer, forDetection);
-  map.setFilter("time-series", forHistory);
+  for (const view of displayedMaps()) {
+    for (const layer of ["detections", "outlines-fill", "outlines-casing", "outlines-line"]) {
+      view.setFilter(layer, forDetection);
+    }
+    view.setFilter("time-series", forHistory);
+  }
 }
 
 async function start() {
@@ -199,7 +218,7 @@ async function start() {
   map.addControl(new NavigationControl({ showCompass: false }));
   map.addControl(new ScaleControl(), "bottom-left");
   await new Promise((resolve) => map.once("load", resolve));
-  map.getSource("histories").setData({ ...empty, features: histories.map(marker) });
+  setData("histories", { ...empty, features: histories.map(marker) });
 
   let revision = 0;
   async function showRegion() {
@@ -221,8 +240,8 @@ async function start() {
       if (current !== revision) return;
       const detections = results.flatMap((data) => data.entries);
       for (const entry of detections) entries.set(entry.id, entry);
-      map.getSource("detections").setData({ ...empty, features: detections.map(marker) });
-      map.getSource("outlines").setData({ ...empty, features: results.flatMap((data) => data.outlines.features) });
+      setData("detections", { ...empty, features: detections.map(marker) });
+      setData("outlines", { ...empty, features: results.flatMap((data) => data.outlines.features) });
       status.textContent = "Select a marker or outline to see its measurements.";
     } catch (error) {
       if (current === revision) status.textContent = "Regional detections could not load. Choose a region to retry.";
@@ -244,43 +263,114 @@ async function start() {
   };
   regionSelect.onchange = showRegion;
   kindSelect.onchange = unsure.onchange = filters;
-  function updateBasemap() {
-    if (map.getLayer("satellite")) {
-      map.removeLayer("satellite");
-      map.removeSource("satellite");
+  function updateBasemap(view, year) {
+    if (view.getLayer("satellite")) {
+      view.removeLayer("satellite");
+      view.removeSource("satellite");
     }
-    imageryYear.disabled = !satellite.checked;
     if (!satellite.checked) return;
 
-    const year = imageryYear.value;
     const layer = year === "2016" ? "s2cloudless_3857" : `s2cloudless-${year}_3857`;
     const dataYears = { "2016": "2016 &amp; 2017", "2018": "2017 &amp; 2018" }[year] ?? year;
-    map.addSource("satellite", {
+    view.addSource("satellite", {
       type: "raster",
       tiles: [`https://tiles.maps.eox.at/wmts/1.0.0/${layer}/default/g/{z}/{y}/{x}.jpg`],
       tileSize: 256,
       maxzoom: 14,
       attribution: `<a href="https://cloudless.eox.at/">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data ${dataYears})`,
     });
-    map.addLayer({ id: "satellite", type: "raster", source: "satellite" }, "borders");
+    view.addLayer({ id: "satellite", type: "raster", source: "satellite" }, "borders");
   }
-  satellite.onchange = imageryYear.onchange = updateBasemap;
-  updateBasemap();
-  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite]) input.disabled = false;
-  filters();
-  map.on("click", (event) => {
-    const { x, y } = event.point;
-    const hits = map.queryRenderedFeatures([[x - 5, y - 5], [x + 5, y + 5]], { layers: resultLayers });
-    const choices = [...new Set(hits.map((hit) => hit.properties.id))].map((id) => entries.get(id)).filter(Boolean);
-    if (choices.length) {
-      historySelect.value = "";
-      show(choices[0], choices);
+
+  function wireSelection(view) {
+    view.on("click", (event) => {
+      const { x, y } = event.point;
+      const hits = view.queryRenderedFeatures([[x - 5, y - 5], [x + 5, y + 5]], { layers: resultLayers });
+      const choices = [...new Set(hits.map((hit) => hit.properties.id))].map((id) => entries.get(id)).filter(Boolean);
+      if (choices.length) {
+        historySelect.value = "";
+        show(choices[0], choices);
+      }
+    });
+    for (const layer of resultLayers) {
+      view.on("mouseenter", layer, () => { view.getCanvas().style.cursor = "pointer"; });
+      view.on("mouseleave", layer, () => { view.getCanvas().style.cursor = ""; });
     }
-  });
-  for (const layer of resultLayers) {
-    map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
-    map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   }
+
+  function camera(view) {
+    return { center: view.getCenter(), zoom: view.getZoom(), bearing: view.getBearing(), pitch: view.getPitch() };
+  }
+  function syncCamera(from, to, event) {
+    if (to && !event.linkedCamera) to.jumpTo(camera(from), { linkedCamera: true });
+  }
+  function labelYear(view, badge, picker, description) {
+    const label = picker.selectedOptions[0].textContent;
+    badge.textContent = label;
+    view.getContainer().setAttribute("aria-label", `${description}, ${label} satellite imagery`);
+  }
+  function updatePrimaryYear() {
+    updateBasemap(map, imageryYear.value);
+    if (satellite.checked) labelYear(map, byId("map-primary-badge"), imageryYear, "Primary Himal Watch map");
+    else map.getContainer().setAttribute("aria-label", "Primary Himal Watch map");
+  }
+
+  function toggleComparison() {
+    const enabled = satellite.checked && compare.checked;
+    compareView.hidden = !enabled;
+    byId("map-compare-control").hidden = !enabled;
+    byId("map-primary-badge").hidden = !enabled;
+    byId("map-primary-label").textContent = enabled ? "First imagery year" : "Imagery year";
+    compareView.closest(".map-layout").classList.toggle("comparing", enabled);
+    if (!enabled) {
+      comparisonReady = false;
+      comparisonMap?.remove();
+      comparisonMap = undefined;
+      compareYear.disabled = true;
+      map.resize();
+      return;
+    }
+
+    map.resize();
+    const view = new MapLibre({ container: "results-compare-map", style: style(),
+      ...camera(map), maxZoom: 16, renderWorldCopies: false });
+    comparisonMap = view;
+    view.addControl(new NavigationControl({ showCompass: false }));
+    view.addControl(new ScaleControl(), "bottom-left");
+    view.on("move", (event) => syncCamera(view, map, event));
+    view.once("load", () => {
+      if (comparisonMap !== view) return;
+      comparisonReady = true;
+      for (const [name, data] of Object.entries(datasets)) view.getSource(name).setData(data);
+      filters();
+      updateBasemap(view, compareYear.value);
+      labelYear(view, byId("map-compare-badge"), compareYear, "Comparison Himal Watch map");
+      wireSelection(view);
+      compareYear.disabled = false;
+    });
+  }
+
+  for (const option of imageryYear.options) compareYear.add(new Option(option.textContent, option.value));
+  compareYear.value = "2020";
+  map.on("move", (event) => syncCamera(map, comparisonMap, event));
+  compare.onchange = toggleComparison;
+  compareYear.onchange = () => {
+    updateBasemap(comparisonMap, compareYear.value);
+    labelYear(comparisonMap, byId("map-compare-badge"), compareYear, "Comparison Himal Watch map");
+  };
+  imageryYear.onchange = updatePrimaryYear;
+  satellite.onchange = () => {
+    imageryYear.disabled = compare.disabled = !satellite.checked;
+    if (!satellite.checked && compare.checked) {
+      compare.checked = false;
+      toggleComparison();
+    }
+    updatePrimaryYear();
+  };
+  updatePrimaryYear();
+  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite, imageryYear, compare]) input.disabled = false;
+  filters();
+  wireSelection(map);
   await showRegion();
 }
 
