@@ -117,6 +117,7 @@ footer { padding: 1rem 0 2rem; border-top: 1px solid #d5ded7; }
   transform: translateY(-50%);
   opacity: 0;
   cursor: ew-resize;
+  touch-action: none;
   pointer-events: auto;
 }
 .map-swipe:focus-within .map-swipe-divider span { outline: 3px solid #135c51; outline-offset: 2px; }

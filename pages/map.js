@@ -383,7 +383,22 @@ async function start() {
       comparisonMap.jumpTo(camera(map), { linkedCamera: true });
     }
   };
+  function moveSwipe(event) {
+    const { left, width } = swipePosition.getBoundingClientRect();
+    swipePosition.value = String(Math.round(100 * (event.clientX - left) / width));
+    updateSwipePosition();
+  }
   swipePosition.oninput = updateSwipePosition;
+  swipePosition.onpointerdown = (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    swipePosition.focus({ preventScroll: true });
+    swipePosition.setPointerCapture(event.pointerId);
+    moveSwipe(event);
+  };
+  swipePosition.onpointermove = (event) => {
+    if (swipePosition.hasPointerCapture(event.pointerId)) moveSwipe(event);
+  };
   compareYear.onchange = () => {
     updateBasemap(comparisonMap, compareYear.value);
     labelYear(comparisonMap, byId("map-compare-badge"), compareYear, "Comparison Himal Watch map");
