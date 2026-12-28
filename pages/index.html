@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse Himal Watch’s satellite-based glacier and glacial lake results for Nepal and the Himalayan border region.">
+  <title>Himal Watch · Glacier and glacial lake results</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <a class="brand" href="https://github.com/regmi-sijan/himalwatch">Himal Watch</a>
+      <h1>Glacier and glacial lake results</h1>
+      <p>Explore satellite-based findings from Nepal and the Himalayan border region. Open the maps and figures at full size or download the underlying data.</p>
+      <nav aria-label="Results sections">
+        <a href="#regions">Regional maps</a>
+        <a href="#changes">Changes over time</a>
+        <a href="#methods">Methods and credits</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <aside class="notice" aria-label="How to interpret the results">
+      These research results describe past observations. They have yet to be independently reviewed by a glaciologist and should never guide flood or travel safety decisions.
+    </aside>
+
+    <section id="regions" aria-labelledby="regions-title">
+      <h2 id="regions-title">Regional maps</h2>
+      <p>Counts are detections from the December 2026 runs. Results marked “unsure” are included in the downloads for review.</p>
+      <div class="grid">
+        <article>
+          <a class="figure" href="results/langtang_region_map.jpg"><img src="results/langtang_region_map.jpg" alt="Himal Watch detections in the Langtang region"></a>
+          <div class="card-body">
+            <h3>Langtang region</h3>
+            <p>623 accepted lake detections and 384 accepted glacier and ice-patch detections.</p>
+            <div class="links">
+              <a href="results/langtang_region_map.jpg">Open full map</a>
+              <a href="results/langtang_region_finds.csv" download>Download CSV</a>
+              <a href="results/langtang_region_finds.kml" download>Download KML</a>
+            </div>
+          </div>
+        </article>
+        <article>
+          <a class="figure" href="results/everest_region_map.jpg"><img src="results/everest_region_map.jpg" alt="Himal Watch detections in the Everest region"></a>
+          <div class="card-body">
+            <h3>Everest region</h3>
+            <p>968 accepted lake detections and 496 accepted glacier and ice-patch detections.</p>
+            <div class="links">
+              <a href="results/everest_region_map.jpg">Open full map</a>
+              <a href="results/everest_region_finds.csv" download>Download CSV</a>
+              <a href="results/everest_region_finds.kml" download>Download KML</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="changes" aria-labelledby="changes-title">
+      <h2 id="changes-title">Changes over time</h2>
+      <div class="grid">
+        <article>
+          <a class="figure" href="results/glacier_ends.png"><img loading="lazy" src="results/glacier_ends.png" alt="Rikha Samba Glacier in 2018 and 2025, measured glacier-end movement, and comparison with AI visual readings"></a>
+          <div class="card-body">
+            <h3>Glacier ends, 2017–2026</h3>
+            <p>Of 78 glacier ends tested, 32 were classified as retreating and 10 as steady. The remaining 36 were unclear or had too few clear years.</p>
+            <div class="links"><a href="results/glacier_ends.png">Open full figure</a> <a href="results/glacier_ends_test.csv" download>Download CSV</a></div>
+          </div>
+        </article>
+        <article>
+          <a class="figure" href="results/real_lakes_2019_2025.png"><img loading="lazy" src="results/real_lakes_2019_2025.png" alt="Lake area comparisons for Imja, Thulagi, and Tilicho from 2019 to 2025"></a>
+          <div class="card-body">
+            <h3>Glacial lake areas, 2019–2025</h3>
+            <p>Measurements from an early script for Imja, Thulagi and Tilicho, alongside a published series from the Glacial Lake Observatory.</p>
+            <div class="links"><a href="results/real_lakes_2019_2025.png">Open full figure</a> <a href="results/real_lakes_2019_2025.csv" download>Download CSV</a></div>
+          </div>
+        </article>
+        <article>
+          <a class="figure" href="results/two_real_floods.png"><img loading="lazy" src="results/two_real_floods.png" alt="Satellite comparisons of the lakes near Thame and Purepu Glacier before and after historical floods"></a>
+          <div class="card-body">
+            <h3>Two historical lake outburst floods</h3>
+            <p>Satellite observations near Thame in August 2024 and Purepu Glacier in Tibet in July 2025.</p>
+            <div class="links"><a href="results/two_real_floods.png">Open full figure</a></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Methods and credits</h2>
+      <p>The <a href="https://github.com/regmi-sijan/himalwatch/blob/main/results/README.md">results notes</a> explain the files and classifications. The <a href="https://github.com/regmi-sijan/himalwatch/blob/main/docs/guide.md">project guide</a> describes the methods, checks and limitations. A separate <a href="results/test_squares_lakes_and_glaciers.csv" download>test-square CSV</a> includes measurements of 64 lakes and 17 glaciers.</p>
+      <p>Contains modified Copernicus Sentinel data 2017–2026. Nepal border data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under the ODbL. Published lake areas from the <a href="https://doi.org/10.5281/zenodo.17802333">Glacial Lake Observatory</a> under CC BY 4.0.</p>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/regmi-sijan/himalwatch">Himal Watch on GitHub</a></footer>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Himal Watch finds the glaciers and glacial lakes of Nepal, and of Tibet up to 100 km behind the border, in free satellite pictures. It photographs each one again and again, and measures what changed since 2017. It needs no account and no key.
 
+[Browse the glacier and glacial lake results online](https://regmi-sijan.github.io/himalwatch/).
+
 ![Rikha Samba Glacier in 2018 and 2025, the movement of 42 glacier ends, and a check against the eye](results/glacier_ends.png)
 
 *Top: the lower end of Rikha Samba Glacier in October 2018 and October 2025. The solid red line is where the program puts the end of the ice, the dashed line is its place in 2018. Bottom left: all 42 tested glacier ends with a clear answer. Bottom right: the program against readings by eye.*
