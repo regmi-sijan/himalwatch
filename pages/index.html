@@ -49,6 +49,19 @@
           <select id="map-history" disabled><option value="">Choose a monitoring site</option></select>
         </label>
         <label class="map-toggle"><input id="map-satellite" type="checkbox" checked disabled> Satellite imagery</label>
+        <label>Imagery year
+          <select id="map-imagery-year" disabled>
+            <option value="2016">2016–17 mosaic</option>
+            <option value="2018">2018</option>
+            <option value="2019">2019</option>
+            <option value="2020">2020</option>
+            <option value="2021">2021</option>
+            <option value="2022">2022</option>
+            <option value="2023">2023</option>
+            <option value="2024" selected>2024</option>
+            <option value="2025">2025</option>
+          </select>
+        </label>
         <label class="map-toggle"><input id="map-unsure" type="checkbox" disabled> Show unsure detections</label>
       </div>
       <p class="map-key"><span class="lake-key">Lake</span><span class="ice-key">Glacier or ice</span><span class="history-key">Monitoring record</span></p>
@@ -60,7 +73,7 @@
         </div>
       </div>
       <p id="map-status" role="status">Loading the interactive map…</p>
-      <p class="map-caption">Satellite background: <a href="https://eox.at/2025/03/sentinel-2-cloudless-2024">2024 Sentinel-2 cloudless mosaic</a>. Its imagery dates can differ from the dates of the mapped outlines.</p>
+      <p class="map-caption">Switch <strong>Imagery year</strong> to compare the same view. <a href="https://cloudless.eox.at/license-non-commercial">EOX Sentinel-2 mosaics</a> combine multiple satellite passes. The outlines and measurements stay tied to their original published results.</p>
     </section>
 
     <section id="regions" aria-labelledby="regions-title">
