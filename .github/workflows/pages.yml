@@ -30,7 +30,9 @@ jobs:
       - name: Assemble public results
         run: |
           mkdir -p _site/results
-          cp pages/index.html pages/style.css _site/
+          cp pages/index.html pages/style.css pages/map.js _site/
+          cp -R pages/vendor _site/
+          python3 pages/build_map.py _site/map-data
           cp results/*.jpg results/*.png results/*.csv results/*.kml _site/results/
       - uses: actions/upload-pages-artifact@v4
         with:

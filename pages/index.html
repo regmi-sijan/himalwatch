@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Browse Himal Watch’s satellite-based glacier and glacial lake results for Nepal and the Himalayan border region.">
   <title>Himal Watch · Glacier and glacial lake results</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,6 +15,7 @@
       <h1>Glacier and glacial lake results</h1>
       <p>Explore satellite-based findings from Nepal and the Himalayan border region. Open the maps and figures at full size or download the underlying data.</p>
       <nav aria-label="Results sections">
+        <a href="#interactive">Interactive map</a>
         <a href="#regions">Regional maps</a>
         <a href="#changes">Changes over time</a>
         <a href="#methods">Methods and credits</a>
@@ -24,6 +26,40 @@
     <aside class="notice" aria-label="How to interpret the results">
       These research results describe past observations. They have yet to be independently reviewed by a glaciologist and should never guide flood or travel safety decisions.
     </aside>
+
+    <section id="interactive" aria-labelledby="interactive-title">
+      <h2 id="interactive-title">Interactive results map</h2>
+      <p>Click a detection for its measurements. Gold markers indicate separate monitoring records, with charts and yearly values where available.</p>
+      <div class="map-controls">
+        <label>Region
+          <select id="map-region" disabled>
+            <option value="all">Both regions</option>
+            <option value="langtang">Langtang</option>
+            <option value="everest">Everest</option>
+          </select>
+        </label>
+        <label>Features
+          <select id="map-kind" disabled>
+            <option value="">Lakes and glaciers</option>
+            <option value="lake">Lakes</option>
+            <option value="glacier">Glaciers and ice</option>
+          </select>
+        </label>
+        <label>Find a time series
+          <select id="map-history" disabled><option value="">Choose a monitoring site</option></select>
+        </label>
+        <label class="map-toggle"><input id="map-unsure" type="checkbox" disabled> Show unsure detections</label>
+      </div>
+      <p class="map-key"><span class="lake-key">Lake</span><span class="ice-key">Glacier or ice</span><span class="history-key">Monitoring record</span></p>
+      <div class="map-layout">
+        <div id="results-map" role="region" aria-label="Map of Himal Watch detections"></div>
+        <div id="map-detail" class="map-detail" aria-live="polite">
+          <h3>Measurements</h3>
+          <p>Select a feature on the map or choose a monitoring site.</p>
+        </div>
+      </div>
+      <p id="map-status" role="status">Loading the interactive map…</p>
+    </section>
 
     <section id="regions" aria-labelledby="regions-title">
       <h2 id="regions-title">Regional maps</h2>
@@ -93,5 +129,6 @@
     </section>
   </main>
   <footer class="wrap"><a href="https://github.com/regmi-sijan/himalwatch">Himal Watch on GitHub</a></footer>
+  <script type="module" src="map.js"></script>
 </body>
 </html>
