@@ -48,6 +48,7 @@
         <label>Find a time series
           <select id="map-history" disabled><option value="">Choose a monitoring site</option></select>
         </label>
+        <label class="map-toggle"><input id="map-satellite" type="checkbox" checked disabled> Satellite imagery</label>
         <label class="map-toggle"><input id="map-unsure" type="checkbox" disabled> Show unsure detections</label>
       </div>
       <p class="map-key"><span class="lake-key">Lake</span><span class="ice-key">Glacier or ice</span><span class="history-key">Monitoring record</span></p>
@@ -59,6 +60,7 @@
         </div>
       </div>
       <p id="map-status" role="status">Loading the interactive map…</p>
+      <p class="map-caption">Satellite background: <a href="https://eox.at/2025/03/sentinel-2-cloudless-2024">2024 Sentinel-2 cloudless mosaic</a>. Its imagery dates can differ from the dates of the mapped outlines.</p>
     </section>
 
     <section id="regions" aria-labelledby="regions-title">

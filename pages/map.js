@@ -7,6 +7,7 @@ const historySelect = byId("map-history");
 const regionSelect = byId("map-region");
 const kindSelect = byId("map-kind");
 const unsure = byId("map-unsure");
+const satellite = byId("map-satellite");
 const bounds = {
   all: [[80.0, 26.3], [88.4, 30.8]],
   langtang: [[84.5, 27.7], [86.4, 29.6]],
@@ -46,6 +47,13 @@ function style() {
     sources: {
       borders: { type: "geojson", data: new URL("./map-data/borders.geojson", import.meta.url).href,
         attribution: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>' },
+      satellite: {
+        type: "raster",
+        tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"],
+        tileSize: 256,
+        maxzoom: 14,
+        attribution: '<a href="https://s2maps.eu/">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)',
+      },
       outlines: { type: "geojson", data: empty },
       detections: { type: "geojson", data: empty },
       histories: { type: "geojson", data: empty },
@@ -54,9 +62,14 @@ function style() {
     layers: [
       { id: "background", type: "background", paint: { "background-color": "#e4e9e7" } },
       shape("land", "fill", "borders", { "fill-color": "#f7f7ef" }),
+      { id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" } },
       shape("borders", "line", "borders", { "line-color": "#6a837c", "line-width": 1 }),
-      shape("outlines-fill", "fill", "outlines", { "fill-color": colors, "fill-opacity": .24 }),
-      shape("outlines-line", "line", "outlines", { "line-color": colors, "line-width": 1.2 }),
+      shape("outlines-fill", "fill", "outlines", { "fill-color": colors, "fill-opacity": .12 }),
+      shape("outlines-casing", "line", "outlines", { "line-color": "#192927", "line-width": 3.6, "line-opacity": .8 }),
+      shape("outlines-line", "line", "outlines", {
+        "line-color": ["match", ["get", "kind"], "lake", "#54dce9", "#cdabff"],
+        "line-width": 1.6,
+      }),
       shape("detections", "circle", "detections", {
         "circle-color": colors, "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2.5, 14, 5],
         "circle-stroke-width": 1, "circle-stroke-color": "#fff",
@@ -181,7 +194,7 @@ function filters() {
     : ["!=", ["get", "kind"], "lake"];
   const forHistory = kind ? byKind : null;
   const forDetection = ["all", ...(kind ? [byKind] : []), ...(unsure.checked ? [] : [["==", ["get", "status"], "accepted"]])];
-  for (const layer of ["detections", "outlines-fill", "outlines-line"]) map.setFilter(layer, forDetection);
+  for (const layer of ["detections", "outlines-fill", "outlines-casing", "outlines-line"]) map.setFilter(layer, forDetection);
   map.setFilter("time-series", forHistory);
 }
 
@@ -238,7 +251,12 @@ async function start() {
   };
   regionSelect.onchange = showRegion;
   kindSelect.onchange = unsure.onchange = filters;
-  for (const input of [regionSelect, kindSelect, unsure, historySelect]) input.disabled = false;
+  function updateBasemap() {
+    map.setLayoutProperty("satellite", "visibility", satellite.checked ? "visible" : "none");
+  }
+  satellite.onchange = updateBasemap;
+  updateBasemap();
+  for (const input of [regionSelect, kindSelect, unsure, historySelect, satellite]) input.disabled = false;
   filters();
   map.on("click", (event) => {
     const { x, y } = event.point;

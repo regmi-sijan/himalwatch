@@ -65,7 +65,7 @@ footer { padding: 1rem 0 2rem; border-top: 1px solid #d5ded7; }
 .map-detail table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .map-detail th, .map-detail td { padding: .15rem .25rem; text-align: left; border-bottom: 1px solid #d5ded7; }
 .map-detail button { display: block; margin-top: .35rem; }
-#map-status { font-size: .85rem; }
+#map-status, .map-caption { font-size: .85rem; }
 @media (max-width: 46rem) {
   .map-layout { grid-template-columns: minmax(0, 1fr); }
 }
